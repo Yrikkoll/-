@@ -1,0 +1,91 @@
+
+import tkinter as tk
+from tkinter import messagebox
+
+
+# Business logic
+class OrderService:
+
+    def calculate(self, amount, discount):
+        amount = float(amount)
+        discount = float(discount)
+
+        if amount < 0:
+            raise ValueError("Amount cannot be negative!")
+
+        if discount < 0 or discount > 100:
+            raise ValueError("Discount must be between 0 and 100!")
+
+        final_price = amount - (amount * discount / 100)
+
+        return final_price
+
+
+# GUI
+class OrderApp:
+
+    def __init__(self, window):
+        self.window = window
+        self.window.title("Order Calculator")
+        self.window.geometry("400x350")
+
+        self.service = OrderService()
+
+        tk.Label(
+            window,
+            text="Order Calculator",
+            font=("Arial", 18, "bold")
+        ).pack(pady=15)
+
+        tk.Label(window, text="Purchase amount (UAH):").pack()
+
+        self.amount_entry = tk.Entry(window, width=30)
+        self.amount_entry.pack(pady=5)
+
+        tk.Label(window, text="Discount (%):").pack()
+
+        self.discount_entry = tk.Entry(window, width=30)
+        self.discount_entry.pack(pady=5)
+
+        tk.Button(
+            window,
+            text="Calculate",
+            command=self.calculate_order
+        ).pack(pady=15)
+
+        self.result_label = tk.Label(
+            window,
+            text="Total: 0.00 UAH",
+            font=("Arial", 13, "bold")
+        )
+        self.result_label.pack(pady=10)
+
+    # GUI calls the service
+    def calculate_order(self):
+        amount = self.amount_entry.get()
+        discount = self.discount_entry.get()
+
+        try:
+            result = self.service.calculate(amount, discount)
+
+            self.result_label.config(
+                text=f"Total: {result:.2f} UAH"
+            )
+
+        except ValueError as error:
+            messagebox.showerror("Input error", str(error))
+
+
+# Run GUI
+if __name__ == "__main__":
+    window = tk.Tk()
+    app = OrderApp(window)
+    window.mainloop()
+
+
+# Example without GUI
+service = OrderService()
+
+print("Example without GUI:")
+print("1200 UAH, 10% discount =", service.calculate(1200, 10))
+print("1200 UAH, 0% discount =", service.calculate(1200, 0))
