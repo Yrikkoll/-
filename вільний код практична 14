@@ -1,0 +1,135 @@
+
+import tkinter as tk
+from tkinter import messagebox
+
+
+# MODEL
+class Task:
+    def __init__(self, title):
+        self.title = title
+        self.completed = False
+
+    def change_status(self):
+        self.completed = not self.completed
+
+    def get_status(self):
+        return "Виконано" if self.completed else "Не виконано"
+
+
+# VIEW
+class TaskView:
+    def __init__(self, root, controller):
+        self.root = root
+        self.controller = controller
+
+        self.root.title("Список завдань")
+        self.root.geometry("450x400")
+
+        title_label = tk.Label(
+            root, text="Список завдань", font=("Arial", 18)
+        )
+        title_label.pack(pady=10)
+
+        self.task_entry = tk.Entry(root, width=35, font=("Arial", 12))
+        self.task_entry.pack(pady=5)
+
+        add_button = tk.Button(
+            root, text="Додати завдання",
+            command=self.add_task
+        )
+        add_button.pack(pady=5)
+
+        self.task_list = tk.Listbox(
+            root, width=50, height=12, font=("Arial", 11)
+        )
+        self.task_list.pack(pady=10)
+
+        status_button = tk.Button(
+            root, text="Змінити статус",
+            command=self.change_status
+        )
+        status_button.pack(pady=5)
+
+        delete_button = tk.Button(
+            root, text="Видалити",
+            command=self.delete_task
+        )
+        delete_button.pack(pady=5)
+
+    def add_task(self):
+        title = self.task_entry.get()
+        self.controller.add_task(title)
+        self.task_entry.delete(0, tk.END)
+
+    def change_status(self):
+        selection = self.task_list.curselection()
+        if selection:
+            self.controller.change_status(selection[0])
+        else:
+            messagebox.showwarning(
+                "Увага", "Оберіть завдання зі списку!"
+            )
+
+    def delete_task(self):
+        selection = self.task_list.curselection()
+        if selection:
+            self.controller.delete_task(selection[0])
+        else:
+            messagebox.showwarning(
+                "Увага", "Оберіть завдання для видалення!"
+            )
+
+    def update_list(self, tasks):
+        self.task_list.delete(0, tk.END)
+
+        for task in tasks:
+            self.task_list.insert(
+                tk.END, f"{task.title} — {task.get_status()}"
+            )
+
+
+# CONTROLLER
+class TaskController:
+    def __init__(self):
+        self.tasks = []
+
+    def set_view(self, view):
+        self.view = view
+        self.update_view()
+
+    def add_task(self, title):
+        title = title.strip()
+
+        if not title:
+            messagebox.showerror(
+                "Помилка", "Назва завдання не може бути порожньою!"
+            )
+            return
+
+        task = Task(title)
+        self.tasks.append(task)
+        self.update_view()
+
+    def change_status(self, index):
+        if 0 <= index < len(self.tasks):
+            self.tasks[index].change_status()
+            self.update_view()
+
+    def delete_task(self, index):
+        if 0 <= index < len(self.tasks):
+            del self.tasks[index]
+            self.update_view()
+
+    def update_view(self):
+        self.view.update_list(self.tasks)
+
+
+# START APPLICATION
+if __name__ == "__main__":
+    root = tk.Tk()
+
+    controller = TaskController()
+    view = TaskView(root, controller)
+    controller.set_view(view)
+
+    root.mainloop()
